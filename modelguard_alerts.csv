@@ -87,3 +87,5 @@ KS Distribution Test,MonthlyCharges,0.2434,Review,Simulated current dataset,,,,
 ,,,,,2026-12-02T21:49:14,TotalCharges,High,High simulated distribution drift detected for TotalCharges.
 ,,,,,2026-12-04T01:18:06,customerID,High,High simulated distribution drift detected for customerID.
 ,,,,,2026-12-04T01:18:06,TotalCharges,High,High simulated distribution drift detected for TotalCharges.
+,,,,,2026-12-05T08:10:25,customerID,High,High simulated distribution drift detected for customerID.
+,,,,,2026-12-05T08:10:25,TotalCharges,High,High simulated distribution drift detected for TotalCharges.
