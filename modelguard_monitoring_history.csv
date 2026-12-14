@@ -51,3 +51,4 @@ Run Time,Dataset,Reference Rows,Simulated Current Rows,Random Forest Accuracy,AN
 ,,,,,,,,2026-12-11T15:30:52,228.0,IBM Telco Customer Churn (GitHub URL),2.0,2.0,data/simulated/simulated_current_2026-12-11.csv
 ,,,,,,,,2026-12-12T14:58:02,215.0,IBM Telco Customer Churn (GitHub URL),2.0,2.0,data/simulated/simulated_current_2026-12-12.csv
 ,,,,,,,,2026-12-13T13:41:35,234.0,IBM Telco Customer Churn (GitHub URL),2.0,2.0,data/simulated/simulated_current_2026-12-13.csv
+,,,,,,,,2026-12-14T14:38:59,231.0,IBM Telco Customer Churn (GitHub URL),2.0,2.0,data/simulated/simulated_current_2026-12-14.csv
