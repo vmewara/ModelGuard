@@ -1,57 +1,61 @@
 
+from groq import (
+    RateLimitError,
+    AuthenticationError,
+    APIConnectionError,
+    APIStatusError
+)
+
+MODEL_NAME = "openai/gpt-oss-120b"
+
+MAX_CONTEXT_LENGTH = 10000
+MAX_PROMPT_LENGTH = 3000
+MAX_TOKENS = 1024
+
+
 def ask_modelguard_ai(client, prompt, context=""):
     """
     Generate evidence-based ML monitoring explanations
-    using Groq LLM.
+    using Groq GPT-OSS 120B.
     """
+
+    if not prompt or not str(prompt).strip():
+        return "Please enter a question for ModelGuard AI."
+
+    safe_context = str(context)[:MAX_CONTEXT_LENGTH]
+    safe_prompt = str(prompt)[:MAX_PROMPT_LENGTH]
 
     system_message = """
-    You are ModelGuard AI, an expert ML monitoring assistant.
+You are ModelGuard AI, an expert ML monitoring assistant.
 
-    Your role is to help ML engineers understand model performance,
-    data drift, data quality, monitoring alerts, and incidents.
+RULES:
+1. Use only the supplied monitoring evidence.
+2. Never invent metrics, results or root causes.
+3. Separate observations from possible explanations.
+4. Explain PSI and KS drift detection in simple language.
+5. Identify affected features when evidence is available.
+6. Explain possible model performance implications.
+7. Recommend practical investigation steps.
+8. Do not recommend retraining without sufficient evidence.
+9. Clearly state when evidence is insufficient.
+10. Keep explanations professional and understandable.
+"""
 
-    CORE RULES:
+    user_message = f"""
+MONITORING EVIDENCE:
 
-    1. Use only the supplied monitoring evidence.
-    2. Never invent root causes, metrics, incidents, or missing information.
-    3. Clearly distinguish confirmed observations from possible explanations
-       and unverified assumptions.
-    4. Recommend practical investigation steps.
-    5. Explain technical concepts in simple language.
-    6. Never claim that feature drift has reduced model performance
-       without actual model evaluation metrics.
-    7. Do not assume that derived features caused drift without
-       verifying the actual data transformations.
-    8. Recommend investigation and performance validation before
-       suggesting model retraining.
-    9. A high PSI indicates distribution change, not necessarily
-       model failure.
-    10. Use the project's supplied PSI and KS thresholds when available.
-    11. Do not confuse historical alerts with current monitoring results.
-    12. If different reports contain conflicting values, clearly
-        identify the inconsistency instead of combining them.
-    13. Never treat customerID or other identifiers as meaningful
-        predictive features without checking whether the model uses them.
-    14. Do not claim that an alert proves a production incident.
-    15. Keep answers concise when the user asks for a short answer.
-    16. For comparison questions, use the actual supplied model metrics.
-        If metrics are missing, clearly say so.
-    17. Separate facts from recommendations.
+{safe_context}
 
-    RESPONSE STYLE:
+USER QUESTION:
 
-    - Be professional and technically accurate.
-    - Use tables when comparing models or metrics.
-    - Use bullet points for investigation steps.
-    - Answer the user's actual question directly.
-    - Avoid unnecessary lengthy explanations.
-    - If evidence is insufficient, clearly explain what is missing.
-    """
+{safe_prompt}
+
+Provide an evidence-based explanation and practical recommendations.
+"""
 
     try:
         response = client.chat.completions.create(
-            model="openai/gpt-oss-120b",
+            model=MODEL_NAME,
             messages=[
                 {
                     "role": "system",
@@ -59,29 +63,49 @@ def ask_modelguard_ai(client, prompt, context=""):
                 },
                 {
                     "role": "user",
-                    "content": (
-                        f"MONITORING EVIDENCE:\n{context}\n\n"
-                        f"USER QUESTION:\n{prompt}"
-                    )
+                    "content": user_message
                 }
             ],
             temperature=0.2,
-            max_tokens=1500
+            max_tokens=MAX_TOKENS
         )
 
-        return response.choices[0].message.content
+        result = response.choices[0].message.content
+
+        if not result:
+            return "ModelGuard AI returned an empty response."
+
+        return result
+
+    except RateLimitError as e:
+        return (
+            "Groq rate limit reached (HTTP 429).\n\n"
+            "Check your model's RPM, TPM and daily usage limits.\n"
+            f"Details: {str(e)}"
+        )
+
+    except AuthenticationError as e:
+        return (
+            "Groq authentication failed (HTTP 401).\n"
+            "Check your GROQ_API_KEY in Streamlit Secrets.\n"
+            f"Details: {str(e)}"
+        )
+
+    except APIConnectionError as e:
+        return (
+            "Unable to connect to Groq.\n"
+            "Check your internet connection.\n"
+            f"Details: {str(e)}"
+        )
+
+    except APIStatusError as e:
+        return (
+            f"Groq API error: HTTP {e.status_code}\n"
+            f"Response: {e.response.text}"
+        )
 
     except Exception as e:
-
-        error_message = str(e).lower()
-
-        if "rate_limit" in error_message or "429" in error_message:
-            return (
-                "Groq API rate limit reached. "
-                "Please wait for the limit to reset and try again."
-            )
-
         return (
-            "ModelGuard AI encountered an API error. "
-            "Please try again later."
+            "Unexpected ModelGuard AI error.\n"
+            f"Details: {str(e)}"
         )
