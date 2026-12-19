@@ -4,8 +4,10 @@ def advise_model_performance(
     ask_modelguard_ai,
     question
 ):
+    """
+    Explain and compare verified model performance metrics.
+    """
 
-    # Verified metrics from the original ModelGuard notebook
     model_metrics = {
         "Random Forest": {
             "accuracy": 0.7786,
@@ -25,42 +27,42 @@ def advise_model_performance(
     }
 
     context = f"""
-    PROJECT: ModelGuard AI
-    TASK: Customer Churn Prediction
+PROJECT: ModelGuard AI
+TASK: Customer Churn Prediction
 
-    MODEL COMPARISON:
-    {model_metrics}
+MODEL COMPARISON:
+{model_metrics}
 
-    METRIC DEFINITIONS:
+METRIC DEFINITIONS:
 
-    Accuracy:
-    Overall percentage of correct predictions.
+Accuracy:
+Overall percentage of correct predictions.
 
-    Precision:
-    Of all customers predicted to churn,
-    how many actually churned.
+Precision:
+Of all customers predicted to churn,
+how many actually churned.
 
-    Recall:
-    Of all customers who actually churned,
-    how many the model successfully detected.
+Recall:
+Of all customers who actually churned,
+how many the model successfully detected.
 
-    F1 Score:
-    Balance between precision and recall.
+F1 Score:
+Balance between precision and recall.
 
-    ROC-AUC:
-    Measures how well the model separates
-    churn and non-churn customers.
+ROC-AUC:
+Measures how well the model separates
+churn and non-churn customers.
 
-    IMPORTANT RULES:
+IMPORTANT RULES:
 
-    1. Use only the supplied metrics.
-    2. Do not invent additional model results.
-    3. Explain trade-offs between models.
-    4. Do not automatically declare one model
-       universally best.
-    5. Consider the business importance of
-       detecting customers who may churn.
-    """
+1. Use only the supplied metrics.
+2. Do not invent additional model results.
+3. Explain trade-offs between models.
+4. Do not automatically declare one model
+   universally best.
+5. Consider the business importance of
+   detecting customers who may churn.
+"""
 
     return ask_modelguard_ai(
         client=client,
