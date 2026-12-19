@@ -11,37 +11,41 @@ def answer_modelguard_question(
     Answer questions using ModelGuard monitoring evidence.
     """
 
+    psi_data = psi_report.head(20).to_dict(orient="records")
+    ks_data = ks_report.head(20).to_dict(orient="records")
+    alert_data = alerts_df.head(10).to_dict(orient="records")
+
     context = f"""
-    PROJECT: ModelGuard AI
+PROJECT: ModelGuard AI
 
-    DATA SOURCE:
-    This is a simulated drift experiment.
-    MonthlyCharges was increased by 15.
-    tenure was multiplied by 0.8.
-    These are not confirmed production incidents.
+DATA SOURCE:
+This is a simulated drift experiment.
+MonthlyCharges was increased by 15.
+tenure was multiplied by 0.8.
+These are not confirmed production incidents.
 
-    PSI RESULTS:
-    {psi_report.to_dict(orient="records")}
+PSI RESULTS:
+{psi_data}
 
-    KS RESULTS:
-    {ks_report.to_dict(orient="records")}
+KS RESULTS:
+{ks_data}
 
-    ALERTS:
-    {alerts_df.to_dict(orient="records")}
+ALERTS:
+{alert_data}
 
-    IMPORTANT INTERPRETATION:
-    PSI >= 0.25 indicates significant drift under the
-    project's current guideline.
+IMPORTANT INTERPRETATION:
+PSI >= 0.25 indicates significant drift under
+the project's current guideline.
 
-    KS p-values displayed as 0.0 may be rounded or
-    numerically underflowed. Do not interpret them as
-    literal zero probabilities.
+KS p-values displayed as 0.0 may be rounded or
+numerically underflowed. Do not interpret them
+as literal zero probabilities.
 
-    Answer only using the supplied evidence.
-    If information is missing, say so.
-    Do not invent model metrics, incident IDs,
-    production events, or root causes.
-    """
+Use only the supplied monitoring evidence.
+If information is missing, say so.
+Do not invent model metrics, incident IDs,
+production events or root causes.
+"""
 
     return ask_modelguard_ai(
         client=client,
