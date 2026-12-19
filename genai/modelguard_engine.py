@@ -42,5 +42,4 @@ class ModelGuardEngine:
                 self.alerts_df
             )
 
-        else:
-            return "Unknown feature. Use assistant, incident, or performance."
+        return "Unknown feature. Use assistant, incident, or performance."
